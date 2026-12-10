@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java Chess Engine — Web Interface</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <a href="#play" class="brand" id="brand-home">
+          <span class="brand-mark" aria-hidden="true">♞</span>
+          <span class="brand-text">
+            <span class="brand-title">Java Chess Engine</span>
+            <span class="brand-subtitle">Core Java • Alpha-Beta</span>
+          </span>
+        </a>
+
+        <button class="nav-toggle" id="nav-toggle-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav-links" id="primary-nav" aria-label="Primary navigation">
+          <button class="nav-link active" type="button" data-view="play">Play</button>
+          <button class="nav-link" type="button" data-view="analysis">Analysis</button>
+          <button class="nav-link" type="button" data-view="history">Game History</button>
+          <button class="nav-link" type="button" data-view="settings">Settings</button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <div class="connection-pill" id="backend-status-pill" title="Backend connection status">
+          <span class="status-dot" id="backend-status-dot"></span>
+          <span id="backend-status-text">Connecting...</span>
+        </div>
+        <div class="profile-chip" aria-label="User profile">
+          <span class="profile-avatar" aria-hidden="true">Y</span>
+          <div class="profile-meta">
+            <span class="profile-name">You</span>
+            <span class="profile-role">White Player</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Primary Play View -->
+      <section class="play-layout" id="view-play">
+        <!-- Left / Center: Board Column -->
+        <div class="board-column">
+          <!-- Top Player Slot (Black by default, swaps on flip) -->
+          <div class="player-bar" id="player-bar-top"></div>
+
+          <!-- 8x8 Chessboard Frame -->
+          <div class="board-stage">
+            <div class="board-frame">
+              <div class="chessboard" id="chessboard" role="grid" aria-label="Chessboard"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Player Slot (White by default, swaps on flip) -->
+          <div class="player-bar" id="player-bar-bottom"></div>
+        </div>
+
+        <!-- Right: Sidebar -->
+        <aside class="sidebar" aria-label="Game information and controls">
+          <!-- Section A: Game Overview -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Game Overview</h2>
+              <span class="badge badge-gold" id="overview-turn-badge">White to Move</span>
+            </div>
+
+            <div class="overview-grid">
+              <div class="stat-item">
+                <span class="stat-label">Status</span>
+                <span class="stat-value" id="overview-status">Ready</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Move Number</span>
+                <span class="stat-value mono" id="overview-move-number">1</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Game Mode</span>
+                <span class="stat-value" id="overview-mode">Human vs Engine</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Orientation</span>
+                <span class="stat-value" id="overview-orientation">White Bottom</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="difficulty-select">AI Difficulty</label>
+              <select class="select-input" id="difficulty-select">
+                <option value="EASY">Easy (Depth 2)</option>
+                <option value="MEDIUM">Medium (Depth 3)</option>
+                <option value="HARD">Hard (Depth 4)</option>
+                <option value="MASTER" selected>Master (Depth 5)</option>
+                <option value="GRANDMASTER">Grandmaster (Depth 6)</option>
+              </select>
+            </div>
+          </section>
+
+          <!-- Section B: Move History -->
+          <section class="card card-history">
+            <div class="card-header">
+              <h2 class="card-title">Move History</h2>
+              <span class="card-meta mono" id="history-ply-count">0 plies</span>
+            </div>
+
+            <div class="move-history-scroll" id="move-history-scroll">
+              <div class="move-history-empty" id="move-history-empty">
+                No moves played yet.
+              </div>
+              <div class="move-history-list" id="move-history-list" hidden></div>
+            </div>
+          </section>
+
+          <!-- Section C: Engine Information -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Engine Information</h2>
+              <span class="engine-thinking-pill" id="engine-thinking-pill">
+                <span class="pulse-dot"></span>
+                <span id="engine-thinking-text">Standby</span>
+              </span>
+            </div>
+
+            <div class="engine-metrics">
+              <div class="metric-row">
+                <span class="metric-label">Evaluation</span>
+                <span class="metric-value mono" id="engine-eval">—</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Search Depth</span>
+                <span class="metric-value mono" id="engine-depth">—</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Nodes Searched</span>
+                <span class="metric-value mono" id="engine-nodes">—</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Last Engine Move</span>
+                <span class="metric-value mono" id="engine-last-move">—</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Search Status</span>
+                <span class="metric-value mono" id="engine-timeout-status">—</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Difficulty</span>
+                <span class="metric-value" id="engine-difficulty">Master</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Game Control Panel -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Controls</h2>
+            </div>
+
+            <div class="controls-grid">
+              <button class="btn btn-primary" id="btn-new-game" type="button">New Game</button>
+              <button class="btn btn-secondary" id="btn-restart" type="button">Restart</button>
+              <button class="btn btn-secondary" id="btn-undo" type="button">Undo</button>
+              <button class="btn btn-secondary" id="btn-flip" type="button">Flip Board</button>
+              <button class="btn btn-danger" id="btn-resign" type="button">Resign</button>
+              <button class="btn btn-secondary" id="btn-copy-fen" type="button">Copy FEN</button>
+              <button class="btn btn-secondary" id="btn-copy-pgn" type="button">Copy Moves</button>
+              <button class="btn btn-secondary" id="btn-claim-draw" type="button" disabled>Claim Draw</button>
+            </div>
+          </section>
+        </aside>
+      </section>
+
+      <!-- Secondary Navigation Views (Analysis / History / Settings) -->
+      <section class="subview-panel" id="view-analysis" hidden>
+        <div class="card subview-card">
+          <div class="card-header">
+            <h2 class="card-title">Position Analysis</h2>
+            <button class="btn btn-secondary btn-sm" type="button" data-return-play>Back to Board</button>
+          </div>
+          <p class="subview-copy" id="analysis-summary">
+            Live position telemetry from the Core Java Alpha-Beta engine.
+          </p>
+          <div class="fen-box">
+            <span class="field-label">Current Position FEN</span>
+            <code class="fen-code mono" id="analysis-fen-display"></code>
+          </div>
+        </div>
+      </section>
+
+      <section class="subview-panel" id="view-history" hidden>
+        <div class="card subview-card">
+          <div class="card-header">
+            <h2 class="card-title">Session Move Log</h2>
+            <button class="btn btn-secondary btn-sm" type="button" data-return-play>Back to Board</button>
+          </div>
+          <div id="full-history-container" class="full-history-container">
+            <p class="subview-copy">No moves recorded in the current session yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="subview-panel" id="view-settings" hidden>
+        <div class="card subview-card">
+          <div class="card-header">
+            <h2 class="card-title">Interface Settings</h2>
+            <button class="btn btn-secondary btn-sm" type="button" data-return-play>Back to Board</button>
+          </div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>
+                <strong>Show Board Coordinates</strong>
+                <small>Display algebraic file (a–h) and rank (1–8) labels</small>
+              </span>
+              <input type="checkbox" id="setting-coords" checked>
+            </label>
+            <label class="setting-row">
+              <span>
+                <strong>Show Legal Move Hints</strong>
+                <small>Highlight valid destinations and captures when selecting a piece</small>
+              </span>
+              <input type="checkbox" id="setting-hints" checked>
+            </label>
+            <label class="setting-row">
+              <span>
+                <strong>Highlight Last Move</strong>
+                <small>Tint the origin and destination squares of the previous move</small>
+              </span>
+              <input type="checkbox" id="setting-last-move" checked>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div class="modal-backdrop" id="confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirm-title">Confirm Action</h3>
+      <p class="modal-body" id="confirm-message">Are you sure?</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="confirm-cancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="confirm-accept" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pawn Promotion Modal -->
+  <div class="modal-backdrop" id="promotion-modal" hidden role="dialog" aria-modal="true" aria-labelledby="promo-title">
+    <div class="modal-card modal-promo">
+      <h3 class="modal-title" id="promo-title">Choose Promotion Piece</h3>
+      <div class="promo-grid" id="promo-grid"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="promo-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

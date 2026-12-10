@@ -1,0 +1,175 @@
+.board-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.board-frame {
+  width: min(100%, 600px);
+  aspect-ratio: 1 / 1;
+  padding: 10px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-bronze);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.chessboard {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  user-select: none;
+  touch-action: none;
+}
+
+.square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transition: filter var(--transition-fast);
+}
+
+.square.light {
+  background-color: var(--square-light);
+  color: var(--square-dark);
+}
+
+.square.dark {
+  background-color: var(--square-dark);
+  color: var(--square-light);
+}
+
+.square.has-piece {
+  cursor: grab;
+}
+
+.square.has-piece:active {
+  cursor: grabbing;
+}
+
+/* Previous move tint */
+.square.last-move.light {
+  background-color: #D9C68D;
+}
+
+.square.last-move.dark {
+  background-color: #8A7646;
+}
+
+/* Selected square highlight */
+.square.selected {
+  box-shadow: inset 0 0 0 3px var(--accent-gold);
+}
+
+.square.selected.light {
+  background-color: #E2C693;
+}
+
+.square.selected.dark {
+  background-color: #8B6941;
+}
+
+/* King in check highlight */
+.square.in-check {
+  background-image: radial-gradient(circle, rgba(201, 91, 91, 0.92) 0%, rgba(201, 91, 91, 0.48) 58%, transparent 80%);
+  box-shadow: inset 0 0 0 2px var(--accent-danger);
+}
+
+/* Legal move target hover */
+.square.legal-target {
+  cursor: pointer;
+}
+
+.square.legal-target:hover {
+  filter: brightness(1.06);
+}
+
+/* Legal quiet move indicator */
+.legal-dot {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background-color: rgba(16, 16, 16, 0.28);
+  border: 2px solid rgba(214, 173, 114, 0.8);
+  pointer-events: none;
+  z-index: 3;
+  transition: transform var(--transition-fast);
+}
+
+.square.legal-target:hover .legal-dot {
+  transform: scale(1.16);
+}
+
+/* Legal capture indicator */
+.legal-capture-ring {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  border: 3.5px solid rgba(214, 173, 114, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(16, 16, 16, 0.35);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Algebraic coordinates */
+.coord-rank,
+.coord-file {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.82;
+  z-index: 2;
+}
+
+.coord-rank {
+  top: 4px;
+  left: 4px;
+}
+
+.coord-file {
+  bottom: 4px;
+  right: 4px;
+}
+
+.board-no-coords .coord-rank,
+.board-no-coords .coord-file {
+  display: none;
+}
+
+/* Pieces */
+.piece-img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 140ms ease, opacity 120ms ease;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+}
+
+.square.selected .piece-img {
+  transform: scale(1.05);
+}
+
+.piece-img.is-dragging-source {
+  opacity: 0.25;
+}
+
+/* Floating pointer drag ghost */
+.drag-piece-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1000;
+  transform: translate(-50%, -50%) scale(1.12);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
